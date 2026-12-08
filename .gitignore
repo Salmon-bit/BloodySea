@@ -1,0 +1,9 @@
+.venv
+.idea/*
+*.pyc
+*__pycache__*
+build
+*.exe
+dist
+*.tiled*
+**/.~lock*
