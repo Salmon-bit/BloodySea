@@ -1,16 +1,16 @@
-id,ru,en,color,new_line,image,show_time
-0,"Вы родились в семье рыбака, в маленьком доме у","You were born into a fisherman's family, in a small house by",white,false,,7
-1, моря., the sea,cyan,false,,1
-2,"Ваш отец был рыбаком, ваш дед и прадед.","Your father was a fisherman, your grandfather and great-grandfather too.",white,true,,7
-3,"Но в один день, когда вы еще были маленькими, началась война...","But one day, when you were still little, a war began…",white,true,,5
-4,"Рыбы обозлились на людей и вышли на сушу, обретя неимоверную силу.","The fish grew angry at people and came onto land, gaining immense power.",white,true,,7
-5,Ваш отец пошел на эту кровавую войну...,Your father went to that bloody war…,white,true,,4
-6, И УМЕР ТАМ., AND DIED THERE.,red,false,,2
-7,"Вы поклялись защищать ваш род и вашу семью, во что бы то ни было.","You swore to protect your kin and your family, no matter what.",yellow,true,,5
-8,Теперь вы,Now you are,white,true,,1
-9, взрослы, grown up,lime,false,,1
-10,", умны",", smart",yellow,false,,1
-11, и красивы., and beautiful.,pink,false,,2
-12,Защитите же ваш,So protect your,white,true,,3
-13, РОД, KIN,red,false,,1
-14, от злых рыб!, from the evil fish!,white,false,,4
+id,ru,en,color,new_line,image
+0,"Вы родились в семье рыбака, в маленьком доме у","You were born into a fisherman's family, in a small house by",white,false,
+1, моря., the sea,cyan,false,
+2,"Ваш отец был рыбаком, ваш дед и прадед.","Your father was a fisherman, your grandfather and great-grandfather too.",white,true,
+3,"Но в один день, когда вы еще были маленькими, началась война...","But one day, when you were still little, a war began…",white,true,
+4,"Рыбы обозлились на людей и вышли на сушу, обретя неимоверную силу.","The fish grew angry at people and came onto land, gaining immense power.",white,true,
+5,Ваш отец пошел на эту кровавую войну...,Your father went to that bloody war…,white,true,
+6, И УМЕР ТАМ., AND DIED THERE.,red,false,
+7,"Вы поклялись защищать ваш род и вашу семью, во что бы то ни было.","You swore to protect your kin and your family, no matter what.",yellow,true,
+8,Теперь вы,Now you are,white,true,
+9, взрослы, grown up,lime,false,
+10,", умны",", smart",yellow,false,
+11, и красивы., and beautiful.,pink,false,
+12,Защитите же ваш,So protect your,white,true,
+13, РОД, KIN,red,false,
+14, от злых рыб!, from the evil fish!,white,false,
