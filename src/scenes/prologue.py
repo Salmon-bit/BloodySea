@@ -2,13 +2,15 @@ import csv
 from pathlib import Path
 
 import arcade
+from arcade.text import Text
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 DEFAULT_FILE = BASE_DIR / "assets" / "lore" / "story.csv"
 DEFAULT_FONT = BASE_DIR / "assets" / "fonts" / "story_font.ttf"
+TEXT_DELAY = 0.1
 
 
-class Prologue(arcade.Scene):
+class Prologue(arcade.View):
     def __init__(
         self,
         lang: str = "ru",
@@ -27,7 +29,18 @@ class Prologue(arcade.Scene):
         arcade.load_font(str(font))
         self.font = font_name
 
-    def get_cur_row(self) -> tuple[str, arcade.types.Color, bool, str, int]:
+        self.text_data = self.get_cur_row()[0]
+        self.cur_text = Text(self.text_data[0], 10, 10, font_name=self.font)
+        self.cur_color = arcade.color.WHITE
+        self.text_index = 0
+        self.image = arcade.SpriteList()
+        self.colored_texts = []
+
+        self.text_timer = 0
+
+        self.done = False
+
+    def get_cur_row(self) -> tuple[str, arcade.types.Color, bool, str]:
         row = self.data[self.index]
         is_flag = row[4].strip().lower() in ("true", "1", "yes")
         return (
@@ -35,7 +48,6 @@ class Prologue(arcade.Scene):
             self.get_color(row[3]),
             is_flag,
             row[5],
-            int(row[6]),
         )
 
     @staticmethod
@@ -47,9 +59,37 @@ class Prologue(arcade.Scene):
         if self.index >= len(self.data):
             self.index = len(self.data) - 1
 
+    def on_draw(self):
+        self.clear()
+
+        self.cur_text.draw()
+        self.image.draw()
+
+    def on_update(self, delta_time: float):
+        self.text_timer += delta_time
+        if self.text_timer >= TEXT_DELAY:
+            self.text_timer = 0
+            if self.text_index + 1 < len(self.text_data):
+                self.text_index += 1
+                self.cur_text.text = (
+                    self.cur_text.text + self.text_data[self.text_index]
+                )
+            else:
+                self.text_index = 0
+                self.next_row()
+                if not self.done:
+                    self.text_data, self.cur_color, new_line, ___ = self.get_cur_row()
+                    if not new_line:
+                        self.cur_text.text += " "
+                    else:
+                        self.cur_text.text = self.text_data[0]
+                        return
+                    self.cur_text.text += self.text_data[0]
+
 
 if __name__ == "__main__":
+    window = arcade.Window()
     pl = Prologue("en")
-    print(pl.get_cur_row())
-    pl.next_row()
-    print(pl.get_cur_row())
+    window.show_view(pl)
+
+    arcade.run()
