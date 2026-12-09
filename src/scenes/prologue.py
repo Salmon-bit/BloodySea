@@ -7,7 +7,7 @@ from arcade.text import Text
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 DEFAULT_FILE = BASE_DIR / "assets" / "lore" / "story.csv"
 DEFAULT_FONT = BASE_DIR / "assets" / "fonts" / "story_font.ttf"
-TEXT_DELAY = 0.1
+TEXT_DELAY = 0.01
 
 
 class Prologue(arcade.View):
@@ -16,7 +16,7 @@ class Prologue(arcade.View):
         lang: str = "ru",
         file: str | Path = DEFAULT_FILE,
         font: str | Path = DEFAULT_FONT,
-        font_name: str = "Story Font",
+        font_name: str = "Press Start 2P",
     ):
         super().__init__()
 
@@ -30,11 +30,10 @@ class Prologue(arcade.View):
         self.font = font_name
 
         self.text_data = self.get_cur_row()[0]
-        self.cur_text = Text(self.text_data[0], 10, 10, font_name=self.font)
         self.cur_color = arcade.color.WHITE
         self.text_index = 0
         self.image = arcade.SpriteList()
-        self.colored_texts = []
+        self.texts: list[Text] = []
 
         self.text_timer = 0
 
@@ -58,38 +57,58 @@ class Prologue(arcade.View):
         self.index += 1
         if self.index >= len(self.data):
             self.index = len(self.data) - 1
+            self.done = True
+            self.text_data = ""
+            self.texts[-1].text = self.texts[-1].text[:-1]
 
     def on_draw(self):
         self.clear()
 
-        self.cur_text.draw()
+        for t in self.texts:
+            t.draw()
         self.image.draw()
 
     def on_update(self, delta_time: float):
         self.text_timer += delta_time
+
+        if self.done:
+            return
+
+        if len(self.texts) == 0:
+            self.texts.append(
+                Text(
+                    self.text_data[0], 10, 10, font_name=self.font, color=self.cur_color
+                )
+            )
+
         if self.text_timer >= TEXT_DELAY:
             self.text_timer = 0
             if self.text_index + 1 < len(self.text_data):
                 self.text_index += 1
-                self.cur_text.text = (
-                    self.cur_text.text + self.text_data[self.text_index]
-                )
+                self.texts[-1].text += self.text_data[self.text_index]
             else:
                 self.text_index = 0
                 self.next_row()
-                if not self.done:
-                    self.text_data, self.cur_color, new_line, ___ = self.get_cur_row()
-                    if not new_line:
-                        self.cur_text.text += " "
-                    else:
-                        self.cur_text.text = self.text_data[0]
-                        return
-                    self.cur_text.text += self.text_data[0]
+                self.text_data, self.cur_color, new_line, _ = self.get_cur_row()
+
+                if new_line:
+                    self.texts = []
+                    return
+
+                self.texts.append(
+                    Text(
+                        self.text_data[0],
+                        self.texts[-1].right + 12,
+                        10,
+                        font_name=self.font,
+                        color=self.cur_color,
+                    )
+                )
 
 
 if __name__ == "__main__":
     window = arcade.Window()
-    pl = Prologue("en")
+    pl = Prologue("ru")
     window.show_view(pl)
 
     arcade.run()
