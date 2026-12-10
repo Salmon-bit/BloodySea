@@ -11,10 +11,10 @@ DEFAULT_FILE = BASE_DIR / "assets" / "lore" / "story.csv"
 DEFAULT_FONT = BASE_DIR / "assets" / "fonts" / "story_font.ttf"
 
 TEXT_DELAY = 0.01
-TEXT_POS = (20, 150)  # Начальная позиция (X, Y) — лучше поднять повыше, т.к. текст растет вниз
+TEXT_POS = (20, 150)
 FONT_SIZE = 14
-LINE_HEIGHT = 24      # Высота одной строки (подберите под размер вашего шрифта)
-SPACE_WIDTH = 12      # Ширина пробела между словами
+LINE_HEIGHT = 24
+SPACE_WIDTH = 12
 
 
 class Prologue(arcade.View):
@@ -37,14 +37,12 @@ class Prologue(arcade.View):
         self.font = font_name
 
         self.image = arcade.SpriteList()
-        self.texts: list[Text] = []  # Список объектов Text (по одному на слово)
+        self.texts: list[Text] = []
 
-        # Координаты для размещения слов
         self.cur_x = TEXT_POS[0]
         self.cur_y = TEXT_POS[1]
         self.max_x = constants.WINDOW_WIDTH - TEXT_POS[0]
 
-        # Очередь слов для текущего фрагмента CSV
         self.words_queue: list[str] = []
         self.current_word = ""
         self.char_index = 0
@@ -52,26 +50,23 @@ class Prologue(arcade.View):
 
         self.text_timer = 0.0
         self.done = False
+        self.waiting = False
+        self.wait_time = 0
+        self.cur_wait_time = 0
 
-        # Инициализируем первую строку из CSV
         self._load_row_into_queue()
 
-    def get_cur_row(self) -> tuple[str, arcade.types.Color, bool, str]:
+    def get_cur_row(self) -> tuple[str, arcade.types.Color, bool, str, float]:
         row = self.data[self.index]
         is_flag = row[4].strip().lower() in ("true", "1", "yes")
-        return (
-            row[self.lang],
-            self.get_color(row[3]),
-            is_flag,
-            row[5],
-        )
+        return (row[self.lang], self.get_color(row[3]), is_flag, row[5], float(row[6]))
 
     @staticmethod
     def get_color(color: str) -> arcade.types.Color:
         return getattr(arcade.color, color.strip().upper(), arcade.color.WHITE)
 
     def _load_row_into_queue(self):
-        text_data, color, clear_screen, _ = self.get_cur_row()
+        text_data, color, clear_screen, _, self.cur_wait_time = self.get_cur_row()
 
         if clear_screen:
             self.texts.clear()
@@ -84,17 +79,14 @@ class Prologue(arcade.View):
         self._prepare_next_word()
 
     def _prepare_next_word(self) -> bool:
-        """Берет следующее слово из очереди и вычисляет его позицию с учетом переноса."""
         while self.words_queue:
             word = self.words_queue.pop(0)
 
-            # Если встретили явный перенос строки
             if word == "\n":
                 self.cur_x = TEXT_POS[0]
                 self.cur_y -= LINE_HEIGHT
                 continue
 
-            # Заранее создаем объект со всем словом, чтобы узнать его точную ширину
             temp_text = Text(
                 word,
                 self.cur_x,
@@ -105,17 +97,14 @@ class Prologue(arcade.View):
             )
             word_width = temp_text.content_width
 
-            # Если слово не помещается в текущую строку — переносим на новую
             if self.cur_x + word_width > self.max_x and self.cur_x > TEXT_POS[0]:
                 self.cur_x = TEXT_POS[0]
                 self.cur_y -= LINE_HEIGHT
                 temp_text.x = self.cur_x
                 temp_text.y = self.cur_y
 
-            # Сдвигаем курсор X для следующего слова (ширина текущего + пробел)
             self.cur_x += word_width + SPACE_WIDTH
 
-            # Очищаем текст объекта для эффекта печатной машинки
             temp_text.text = ""
             self.texts.append(temp_text)
 
@@ -143,19 +132,27 @@ class Prologue(arcade.View):
         if self.done:
             return
 
+        if self.waiting:
+            self.wait_time += delta_time
+            if self.wait_time < self.cur_wait_time:
+                return
+
         self.text_timer += delta_time
         if self.text_timer < TEXT_DELAY:
             return
         self.text_timer = 0.0
 
-        # Печатаем текущее слово по буквам
         if self.char_index < len(self.current_word):
             self.texts[-1].text += self.current_word[self.char_index]
             self.char_index += 1
         else:
-            # Слово допечатано: берем следующее слово или следующую строку CSV
             if not self._prepare_next_word():
-                self.next_row()
+                if self.wait_time >= self.cur_wait_time:
+                    self.next_row()
+                    self.waiting = False
+                    self.wait_time = 0
+                else:
+                    self.waiting = True
 
 
 if __name__ == "__main__":
