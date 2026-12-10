@@ -9,8 +9,9 @@ from src import constants
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 DEFAULT_FILE = BASE_DIR / "assets" / "lore" / "story.csv"
 DEFAULT_FONT = BASE_DIR / "assets" / "fonts" / "story_font.ttf"
+IMAGES_FOLDER = BASE_DIR / "assets" / "images"
 
-TEXT_DELAY = 0.01
+TEXT_DELAY = 0.1
 TEXT_POS = (20, 150)
 FONT_SIZE = 14
 LINE_HEIGHT = 24
@@ -161,6 +162,6 @@ if __name__ == "__main__":
         height=constants.WINDOW_HEIGHT,
         title=constants.WINDOW_TITLE,
     )
-    pl = Prologue("en")
-    window.show_view(pl)
+    window.show_view(Prologue("ru"))
+
     arcade.run()
