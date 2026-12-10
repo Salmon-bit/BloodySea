@@ -21,12 +21,13 @@ SPACE_WIDTH = 12
 class Prologue(arcade.View):
     def __init__(
         self,
+        window,
         lang: str = "ru",
         file: str | Path = DEFAULT_FILE,
         font: str | Path = DEFAULT_FONT,
         font_name: str = "Press Start 2P",
     ):
-        super().__init__()
+        super().__init__(window=window)
 
         with open(file, "r", encoding="utf-8") as csvfile:
             csv_reader = csv.reader(csvfile, delimiter=",")

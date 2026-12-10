@@ -5,6 +5,7 @@ from pyglet.graphics import Batch
 
 from src import constants
 from src.resource_loader import load_fonts
+from src.scenes.prologue import Prologue
 from src.sprites.lang_sprite import LangSprite
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -14,13 +15,13 @@ FONTS_FOLDER = ASSETS_FOLDER / "fonts"
 
 
 class LanguageSelect(arcade.View):
-    def __init__(self) -> None:
-        super().__init__()
+    def __init__(self, window) -> None:
+        super().__init__(window=window)
 
         self.texts = Batch()
 
         self.text_ru = arcade.Text(
-            "Но перед тес как мы начнем, давайте узнаем на каком языке ВЫ говорите?",
+            "Но перед тем как мы начнем, давайте узнаем на каком языке ВЫ говорите?",
             constants.WINDOW_WIDTH // 2 - 240,
             constants.WINDOW_HEIGHT // 2 + 150,
             batch=self.texts,
@@ -72,6 +73,12 @@ class LanguageSelect(arcade.View):
             else:
                 sp.hover(False)
 
+    def on_mouse_press(self, x, y, button, modifiers):
+        if self.ru_sprite in arcade.get_sprites_at_point((x, y), self.flags):
+            self.window.show_view(Prologue(self.window, "ru"))
+        elif self.en_sprite in arcade.get_sprites_at_point((x, y), self.flags):
+            self.window.show_view(Prologue(self.window, "en"))
+
 
 if __name__ == "__main__":
     load_fonts()
@@ -81,6 +88,6 @@ if __name__ == "__main__":
         height=constants.WINDOW_HEIGHT,
         title=constants.WINDOW_TITLE,
     )
-    window.show_view(LanguageSelect())
+    window.show_view(LanguageSelect(window))
 
     arcade.run()
